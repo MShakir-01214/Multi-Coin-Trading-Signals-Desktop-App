@@ -1,1 +1,448 @@
+Summary
+
 This Software Requirements Specification (SRS) document describes the complete functional and non-functional requirements for the Multi-Coin Crypto Trading Signals Desktop Application, also named CryptoSignal Lab. Cryptocurrency markets stay open 24 hours a day, and prices move continuously. For a beginner trader or a student learning technical analysis, watching several coins at the same time and calculating indicators manually is slow and confusing. Many existing signal apps are either paid, too crowded for beginners, or give BUY/SELL labels without telling the user why that signal appeared.
+CryptoSignal Lab solves this problem by expanding our earlier Bitcoin-only web prototype (BTC Signal Lab) into a standalone Windows desktop application built with Python 3 and PySide6. The application fetches live market prices, 24-hour statistics, and candlestick data from a public cryptocurrency exchange API (Gate API v4) across multiple coins such as BTC, ETH, SOL, BNB, and XRP, while letting users add more supported symbols. Using standard rule-based technical indicators—EMA, RSI, MACD, ATR, and volume averages—the system generates clear BUY, SELL, or NEUTRAL signals along with a 0 to 100 strength score, ATR-based stop-loss and take-profit levels, and a simple plain-English list of which conditions passed or failed.
+In addition to live signals and interactive candlestick charts, the application includes a Market Overview screen with top gainers, losers, highest-volume coins, and a market mood score, a personal Watchlist, desktop Price and RSI alerts, a local Trade Journal with profit/loss summaries, a historical Backtesting module, local user accounts with Light/Dark theme preferences, and CSV/PDF export features. All personal records are stored locally in an SQLite database. If live exchange data cannot be reached or becomes outdated, the application clearly displays a "Data Unavailable" notice instead of showing stale or fake numbers. CryptoSignal Lab is strictly a read-only educational tool; it never places real trades or handles user wallets, and its signals are not financial advice.
+
+Contents
+
+1. Introduction
+2. Purpose
+3. Scope
+4. Product Perspective
+5. User Characteristics
+6. Similar Apps and Systems / Literature
+ 
+Review
+
+1.  Proposed Technologies
+2. Requirements
+3. Functional Requirements 
+4. Non-Functional Requirements
+5. Performance Requirements
+6. Security Requirements
+7. Usability Requirements
+8. Availability and Reliability
+
+ Requirements
+
+1. Compatibility Requirements
+2. Maintainability Requirements
+3. Use Cases and Flow of Processes
+4. System Level Use Case Diagram
+5. Use Case Descriptions 
+6. Activity Diagrams 
+
+
+1. Introduction
+
+Cryptocurrency markets operate 24 hours a day, seven days a week, and prices change every second. A beginner trader who wants to study the market usually has to open several browser tabs, check charts one by one, and try to calculate technical indicators manually. This process takes a lot of time and often causes rushed or emotional decisions. At the same time, many commercial trading platforms charge monthly subscription fees, overwhelm new users with crowded screens, or show trading signals without explaining how those signals were produced.
+This project, titled Multi-Coin Crypto Trading Signals Desktop Application (CryptoSignal Lab), builds upon our existing working web prototype, BTC Signal Lab, which supported only Bitcoin. The new system turns that idea into a complete standalone Windows desktop application that tracks multiple cryptocurrencies in one place, applies standard rule-based technical indicators, explains every signal clearly, and keeps the user's watchlist, alerts, trade journal, and backtest results safely stored on their own computer.
+
+2. Purpose
+
+The purpose of this Software Requirements Specification (SRS) document is to clearly define what CryptoSignal Lab will do, how users will interact with it, and what quality standards it must meet before design and coding begin. It serves as a shared agreement between the developer (Muhammad Shakir) and the project supervisor (Miss Sara Fareed) during the Final Year Project lifecycle. Specifically, the project aims to provide an honest, free, and easy-to-understand desktop learning tool that shows real market data, explains the logic behind every BUY, SELL, or NEUTRAL signal, and helps beginners test and record their own trading ideas safely.
+
+3.  Scope
+
+CryptoSignal Lab is designed as a read-only desktop analytical and educational application for Microsoft Windows. To keep the Final Year Project realistic and focused, the system scope is clearly divided into In-Scope and Out-of-Scope features below.
+In-Scope Features:
+Live Market Data: Real-time prices, candlestick data across five timeframes (1m, 15m, 1h, 4h, and 1d), and 24-hour market statistics fetched from a public exchange REST API and WebSocket (Gate API v4).
+Multi-Coin Dashboard: One main screen listing all watched coins (such as BTC, ETH, SOL, BNB, XRP, plus additional coins chosen from a symbol list) with live price, 24-hour change, volume, signal badge, and strength score.
+Rule-Based Signal Engine: Clear BUY, SELL, or NEUTRAL signals calculated from EMA trend, RSI momentum, MACD crossover, volume checks, and ATR-based stop-loss and take-profit levels, accompanied by a 0–100 strength score and a plain-English reason list.
+Interactive Candlestick Charts: Zoomable candlestick charts with toggleable indicator overlays (EMA, RSI, MACD), support and resistance levels, and basic drawing tools such as trend lines.
+Market Overview: Dedicated screen showing top gainers, top losers, highest-volume coins, and a simple Market Mood indicator (Bullish, Bearish, or Mixed).
+Watchlist and Desktop Alerts: Personal favourite coins list and custom alerts on price levels or RSI thresholds that trigger Windows desktop notifications when reached.
+Trade Journal: Personal log where users record trade entry price, exit price, quantity, date, reason, and outcome, with an automatic profit/loss summary.
+Backtesting Module: Tool to test the signal rules against historical candle data and display total trades, win rate, average gain/loss, and maximum drawdown.
+Local User Accounts and Settings: Local sign-up and login stored in SQLite, plus user preferences for default coin, default timeframe, and Light or Dark theme.
+Data Export and Honest Data Handling: Exporting signals, trade journal records, and backtest reports to CSV or PDF files, and always displaying 'Data Unavailable' when live exchange feeds drop instead of showing stale or fake numbers.
+
+Out-of-Scope Features:
+
+No Automatic Trading: The application is strictly read-only and never places buy or sell orders on any exchange.
+No Deep Learning / AI Price Prediction: Signals use transparent, fixed mathematical indicator rules rather than black-box machine learning models.
+No Wallet or Funds Management: The application never asks for exchange trading API keys, secret keys, private keys, or user money.
+No Mobile Application: Only Windows desktop (.exe) is targeted in this project; an Android or iOS app may be explored as future work.
+settings, and a PySide6 desktop interface for dashboards, charts, notifications, and report export.
+
+1.4 User Characteristics
+
+The desktop application is intended for individual users on Windows computers and does not require advanced programming or professional finance training. The primary user types are:
+Beginner Crypto Trader: Individuals who are new to cryptocurrency markets and have basic Windows computer skills. They need an uncluttered screen where live prices, charts, signals, and plain-English explanations appear together so they can avoid guessing.
+Student / Learner: IT, finance, or self-taught students who want to see how standard technical indicators (EMA, RSI, MACD, ATR) work on live and historical charts, test rules via backtesting, and practice recording paper trades in a journal.
+Local Account Holder: Because the application runs locally with an embedded SQLite database, each registered local user manages their own profile, watched coins, alert rules, theme settings, and exported CSV/PDF files directly on their PC.
+
+1.5 Similar Apps and Systems / Literature Review
+
+Before finalizing the requirements for CryptoSignal Lab, several existing cryptocurrency charting and tracking platforms were studied to see what they do well and where beginners still face difficulties:
+TradingView: TradingView is one of the most popular web and desktop charting platforms worldwide, offering rich candlestick charts, community scripts, and drawing tools. However, free accounts are restricted in the number of simultaneous indicators, custom alerts, and intraday backtesting tools, and the dense interface can feel intimidating for beginners.
+Binance Desktop & Exchange Apps: Official exchange applications provide real-time order books, live prices, and fast trade execution. Their main focus is executing real-money trades rather than teaching technical indicators; they do not combine rule-based multi-indicator explanations, local trade journals, and educational backtesting in one offline-friendly place.
+CoinMarketCap & CoinGecko: These widely used market trackers excel at displaying coin rankings, 24-hour gainers/losers, and volume across thousands of tokens. However, they are primarily browser-based price trackers and do not offer custom multi-indicator BUY/SELL explanations, ATR risk levels, interactive trend-line drawing, or local strategy backtesting.
+BTC Signal Lab (Previous Prototype): Our earlier web prototype demonstrated that simple rule-based indicators can produce clear, understandable signals for Bitcoin. However, it depended on a web browser, supported only one coin, and lacked persistent local storage for watchlists, alerts, trade notes, and backtesting. CryptoSignal Lab directly addresses all of these limitations.
+
+1.6 Proposed Technologies
+The following tools, libraries, and platforms have been selected to build and package CryptoSignal Lab so the application stays lightweight, free to run locally, and easy to maintain:
+Area
+Proposed Technology / Tool
+
+Programming Language
+Python 3
+
+Desktop User Interface
+PySide6 (Qt for Python) for desktop windows, menus, dialogs, and embedding chart views
+
+Charting Library
+Lightweight Charts library or PyQtGraph for interactive candlesticks and overlays
+
+Market Data Source
+Public Exchange REST API and WebSocket (Gate API v4, isolated in a separate data layer)
+
+Local Database
+SQLite (stores local user accounts, watchlist, alerts, trade journal, backtest runs, and settings)
+
+Core Python Libraries
+requests, websocket-client, pandas, NumPy, CSV module, and PDF generation library (e.g., ReportLab)
+
+Desktop Packaging
+PyInstaller to bundle the app into a standalone Windows executable / installer (.exe)
+
+Development & Diagramming
+VS Code, Git and GitHub for version control, and draw.io for UML diagrams
+
+2. Requirements
+This chapter defines the detailed Functional Requirements and Non-Functional Requirements of CryptoSignal Lab. The functional requirements cover all eight core modules of the project: Data Collection, Indicator Calculation, Signal Generation, Charts and Dashboard, Watchlist and Alerts, Trade Journal, Backtesting, and User Management and Settings. Each requirement is given a unique ID (FR001 to FR020) so it can be traced directly to its use case and activity diagram in Chapter 3.
+2.1 Functional Requirements
+2.1.1. User Registration (Local Account Setup)
+Name: FR001
+Purpose: Allow a new user to create a local profile on their Windows computer so their watchlist, alerts, trade journal, and settings are kept separate and saved persistently.
+User(s): New User (Trader / Student)
+Input:
+Full Name: Display name of the user.
+Username: Unique local login name (minimum 4 characters, no spaces).
+Password and Confirm Password: Password of at least 8 characters.
+Features and Functionalities:
+Check that all required fields are filled and both password entries match.
+Check the local SQLite database to make sure the username is not already taken.
+Hash the password securely before saving it to the database (never store plain text).
+Create default user preferences (default coin BTC_USDT, timeframe 1h, Light theme) automatically upon registration.
+Output:
+New local account record saved in SQLite.
+Confirmation message shown and user redirected to the Login screen.
+Clear inline error message if validation fails or username already exists.
+2.1.2. User Login and Logout
+Name: FR002
+Purpose: Allow registered local users to sign into their personal workspace securely and sign out when finished.
+User(s): Registered User
+Input:
+Username and Password entered on the Login screen.
+Optional 'Remember Username' checkbox.
+Logout click action from the main application menu.
+Features and Functionalities:
+Verify the entered password against the stored salted hash in SQLite.
+Load the logged-in user's saved watchlist, alerts, trade journal, and Light/Dark theme.
+Clear the active user session on Logout and pause personal session editing until login.
+Output:
+Successful login opens the Multi-Coin Dashboard with the user's saved preferences.
+Incorrect credentials display an 'Invalid username or password' error message.
+Logout returns the application cleanly to the Login screen.
+2.1.3. Live Market Data Collection (REST API & WebSocket)
+Name: FR003
+Purpose: Fetch real-time cryptocurrency prices, 24-hour market statistics, and OHLCV candlestick data from a public exchange API for multiple coins.
+User(s): System (Background Data Layer), Registered User
+Input:
+List of active/watched coin symbols (default: BTC, ETH, SOL, BNB, XRP).
+Selected candle timeframe (1m, 15m, 1h, 4h, or 1d).
+Public exchange endpoints (Gate API v4 REST and WebSocket).
+Features and Functionalities:
+Download historical OHLCV candles via REST API when a coin or timeframe is loaded.
+Subscribe to real-time ticker/price updates via WebSocket for fast updates on the active coin.
+Poll non-active watched coins at slightly longer intervals to respect API rate limits and avoid slowing down the app.
+Keep exchange API calls isolated in a dedicated Data Collection module so another exchange source can be added later.
+Output:
+Structured price, 24h percentage change, 24h volume, and OHLCV candle datasets stored in memory cache.
+Live update events dispatched to the Indicator Engine, Charts, Dashboard, and Alert Monitor.
+2.1.4. Data Freshness Check and Unavailable Data Handling
+Name: FR004
+Purpose: Ensure users are never misled by outdated, cached, or fake numbers when the internet disconnects or the exchange API fails.
+User(s): System (Data Layer), Registered User
+Input:
+Timestamps of the latest received ticker quote and candle bar.
+Network/WebSocket connection health status and HTTP status codes.
+Features and Functionalities:
+Check whether incoming data timestamps are within an acceptable freshness window.
+Attempt automatic reconnection with safe backoff if the WebSocket drops or a rate limit is hit.
+Freeze signal generation for any coin whose live feed is stale or unavailable rather than showing old signals as live.
+Output:
+Clear 'Live' connection indicator when data is fresh.
+Visible 'Data Unavailable' or 'Connection Lost — Retrying' badge on affected coins and charts when data cannot be refreshed.
+2.1.5. Technical Indicator Calculation (EMA, RSI, MACD, ATR & Volume)
+Name: FR005
+Purpose: Automatically compute standard technical analysis indicators from candlestick data using pandas and NumPy so users do not have to calculate them manually.
+User(s): System (Indicator Engine), Registered User
+Input:
+Fresh OHLCV candle series (Open, High, Low, Close, Volume) for a coin and timeframe.
+Features and Functionalities:
+Calculate Short EMA (e.g., 9 or 20 periods) and Long EMA (e.g., 21 or 50 periods) for trend direction.
+Calculate Relative Strength Index (RSI, 14 periods) to measure oversold (<30) and overbought (>70) momentum.
+Calculate MACD line, Signal line, and Histogram (12, 26, 9) to detect direction shifts.
+Calculate Average True Range (ATR, 14 periods) to measure volatility for stop-loss and take-profit levels.
+Calculate rolling average volume to verify whether the latest completed candle has above-average volume.
+Output:
+Accurate numerical indicator arrays ready for both the Signal Engine and chart overlays.
+'Insufficient Data' status if fewer candles are available than required by the longest indicator window.
+2.1.6. Rule-Based Signal Generation and Strength Score
+Name: FR006
+Purpose: Combine indicator results using transparent, fixed mathematical rules to generate a clear BUY, SELL, or NEUTRAL signal and a 0 to 100 strength score.
+User(s): System (Signal Engine), Registered User
+Input:
+Latest computed EMA, RSI, MACD, and volume values for each tracked coin.
+Features and Functionalities:
+Check Trend rule: Short EMA above Long EMA adds bullish points; below adds bearish points.
+Check Momentum rule: RSI below 30 (oversold) supports bullish reversal; RSI above 70 (overbought) supports bearish pressure.
+Check Direction Change rule: MACD crossing above its signal line adds bullish score; crossing below adds bearish score.
+Check Volume Confirmation rule: Last completed candle volume above its recent average increases signal confidence.
+Map the combined score to BUY (when enough bullish rules agree), SELL (when enough bearish rules agree), or NEUTRAL (when signals conflict or remain weak), scaled from 0 to 100.
+Output:
+Signal label (BUY, SELL, or NEUTRAL) and numeric Strength Score (0–100) for every tracked coin.
+Timestamp indicating when the signal was calculated.
+2.1.7. Signal Explanation and Risk Levels (Stop-Loss & Take-Profit)
+Name: FR007
+Purpose: Show the exact plain-English reason behind every signal along with ATR-based risk levels so beginners can understand and learn from each signal instead of trusting it blindly.
+User(s): Registered User
+Input:
+Selected coin's generated signal, rule pass/fail checklist, current entry price, and ATR value.
+Features and Functionalities:
+List every checked indicator condition with a clear PASS / FAIL / NEUTRAL status and short explanation (e.g., 'Trend: Short EMA is above Long EMA — Bullish').
+Calculate suggested educational Stop-Loss and Take-Profit prices using multiples of ATR from the current price (e.g., 1.5× ATR for Stop-Loss and 2.5× ATR for Take-Profit).
+Display a clear educational disclaimer reminding the user that signals are for learning and not financial advice.
+Output:
+Readable Signal Breakdown panel displayed beside the chart or inside the coin detail view.
+Suggested Entry, Stop-Loss, Take-Profit, and Risk-to-Reward ratio (hidden or marked N/A when signal is NEUTRAL).
+2.1.8. Multi-Coin Dashboard Display
+Name: FR008
+Purpose: Provide one central desktop screen where the user can monitor all tracked cryptocurrencies at a glance without switching between multiple tabs.
+User(s): Registered User
+Input:
+User's tracked coin list, selected timeframe, and live market/signal updates.
+User sorting or search filter clicks.
+Features and Functionalities:
+Display a clean multi-coin table showing Coin Symbol, Live Price, 24h % Change, 24h Volume, Current Signal (BUY/SELL/NEUTRAL), Strength Score (0–100), and Data Status.
+Allow sorting the table by Price, 24h Change, Volume, or Strength Score.
+Allow filtering coins by signal type (All, BUY only, SELL only, NEUTRAL) or searching by symbol name.
+Clicking any row opens that coin's detailed candlestick chart and signal explanation immediately.
+Output:
+Live-updating Multi-Coin Dashboard table with clear visual badges for signal status.
+Quick navigation to charts, alerts, and watchlist actions directly from each row.
+2.1.9. Add and Remove Coins from Symbol List
+Name: FR009
+Purpose: Allow users to expand beyond the default five coins (BTC, ETH, SOL, BNB, XRP) by adding or removing other supported trading pairs from the exchange symbol list.
+User(s): Registered User
+Input:
+Search query for a coin symbol (e.g., ADA, DOGE, LINK).
+Add or Remove button click.
+Features and Functionalities:
+Fetch and display the list of available USDT spot pairs from the exchange API.
+Validate that the chosen symbol exists on the exchange and is not already in the user's tracked list.
+Save the updated tracked coins list to the local SQLite database so it persists across restarts.
+Warn the user if adding too many coins at once may slow refresh intervals.
+Output:
+Updated coin list immediately reflected on the Multi-Coin Dashboard and data collector.
+Confirmation feedback when a coin is added or removed.
+2.1.10. Interactive Candlestick Charts and Timeframe Switching
+Name: FR010
+Purpose: Display clear, interactive candlestick charts for any selected cryptocurrency across multiple timeframes so users can inspect price action visually.
+User(s): Registered User
+Input:
+Selected coin symbol.
+Selected timeframe button (1m, 15m, 1h, 4h, or 1d).
+Mouse zoom, pan, and crosshair hover interactions.
+Features and Functionalities:
+Render OHLCV candlesticks with a synchronized volume bar chart underneath.
+Support smooth zooming, panning left/right across history, and crosshair tooltips showing exact Open, High, Low, Close, Volume, and Timestamp.
+Update the latest active candle dynamically as live WebSocket ticks arrive.
+Allow instant switching between 1m, 15m, 1h, 4h, and 1d timeframes.
+Output:
+Responsive candlestick chart embedded inside the PySide6 desktop window.
+Graceful 'Unable to load chart data' notice if the API cannot be reached.
+2.1.11. Indicator Overlays, Support/Resistance and Drawing Tools
+Name: FR011
+Purpose: Let users visualize technical indicators and draw basic chart levels directly on the candlestick chart for deeper learning and analysis.
+User(s): Registered User
+Input:
+Toggle checkboxes for Short/Long EMA lines, RSI sub-pane, MACD sub-pane, and automated Support/Resistance lines.
+Drawing tool selection (Trend Line, Horizontal Line, Clear Drawings) and mouse click points on the chart.
+Features and Functionalities:
+Overlay Short and Long EMA curves directly on top of candlesticks.
+Display separate synchronized sub-panels for RSI (with 30/70 guide lines) and MACD (line, signal, histogram).
+Compute and plot basic automatic Support and Resistance price zones from recent swing highs and lows.
+Allow users to draw custom trend lines and horizontal reference lines and clear them when finished.
+Output:
+Updated candlestick chart showing active technical overlays and user-drawn trend lines.
+2.1.12. Market Overview and Market Mood Score
+Name: FR012
+Purpose: Give users a quick big-picture summary of overall crypto market direction, highlighting the biggest movers and trading activity.
+User(s): Registered User
+Input:
+24-hour price change and volume statistics fetched for the monitored coin universe.
+Features and Functionalities:
+Display ranked lists of Top Gainers (highest positive 24h %), Top Losers (largest negative 24h %), and Highest-Volume Coins.
+Calculate an overall Market Mood Score (Bullish, Bearish, or Mixed) based on the ratio of advancing vs. declining coins and BUY vs. SELL signals.
+Allow clicking any coin in the overview lists to jump directly to its chart.
+Output:
+Market Overview dashboard cards and ranked tables showing current market mood and top movers.
+2.1.13. Watchlist Management
+Name: FR013
+Purpose: Allow users to bookmark their favourite coins into a focused personal watchlist saved locally in SQLite.
+User(s): Registered User
+Input:
+Star/Add to Watchlist action, Remove action, or optional short personal note per coin.
+Features and Functionalities:
+Add or remove any tracked coin from the user's personal Watchlist with one click.
+Prevent duplicate entries of the same coin in the watchlist.
+Store watchlist records per user account inside the local SQLite database.
+Display a dedicated Watchlist view/sidebar with live price, 24h change, and current signal.
+Output:
+Persistent personal Watchlist automatically restored whenever the user logs back in.
+2.1.14. Price and RSI Alert Setup
+Name: FR014
+Purpose: Let users create custom alert rules on price targets or RSI levels so they do not have to stare at charts all day.
+User(s): Registered User
+Input:
+Coin symbol (e.g., BTC_USDT).
+Alert Type (Price or RSI) and Timeframe (for RSI).
+Condition (Greater Than / Above, or Less Than / Below).
+Target numeric threshold (e.g., Price > 95000 or RSI < 30).
+Optional custom note.
+Features and Functionalities:
+Validate numeric inputs (Price must be greater than 0; RSI must be between 0 and 100).
+Allow creating, enabling/disabling, editing, and deleting alert rules.
+Persist all alert rules in the local SQLite database linked to the user's account.
+Output:
+Saved alert rule listed in the Active Alerts table with status 'Active'.
+Validation error message if target values are empty or out of range.
+2.1.15. Background Alert Monitoring and Desktop Notifications
+Name: FR015
+Purpose: Continuously check active user alerts in the background and show a Windows desktop notification as soon as a price or RSI condition is reached.
+User(s): System (Background Monitor), Registered User
+Input:
+Active alert rules from SQLite.
+Fresh live price ticks and calculated RSI values.
+Features and Functionalities:
+Evaluate active alert conditions automatically on each fresh data update without freezing the UI.
+Skip alert evaluation for a coin if its market feed is currently marked 'Data Unavailable'.
+Fire a native Windows desktop notification (via Qt system tray / notification API) and an in-app banner when a rule triggers.
+Mark one-time alerts as 'Triggered' and record the trigger time and value in Alert History to prevent spam.
+Output:
+Windows desktop notification showing coin symbol, triggered condition, and current value.
+Updated Alert History log stored in SQLite.
+2.1.16. Trade Journal Entry Management (Add, Edit, Delete)
+Name: FR016
+Purpose: Provide a structured local trade journal where users can log their real or paper trades, record why they entered, and learn from their decisions.
+User(s): Registered User
+Input:
+Coin symbol, Trade Direction (BUY / SELL), Entry Price, Exit Price (optional if still open), Quantity/Position Size, Entry/Exit Dates, Reason/Notes, and Status (Open / Closed).
+Features and Functionalities:
+Validate numeric fields (prices and quantity must be positive numbers).
+Automatically calculate profit/loss amount and percentage when Exit Price is entered.
+Allow adding new entries, editing existing entries (such as closing an open trade), and deleting entries with a confirmation prompt.
+Store all trade entries locally in SQLite so they can be viewed even without an internet connection.
+Output:
+Saved, updated, or removed trade entry in the Trade Journal table.
+Immediate recalculation of journal performance statistics.
+2.1.17. Trade Journal Profit/Loss Summary and History View
+Name: FR017
+Purpose: Summarize the user's recorded trades into simple performance metrics so they can review what works and avoid repeating mistakes.
+User(s): Registered User
+Input:
+Saved trade journal entries from SQLite.
+Optional filters by coin symbol, date range, or status (Open/Closed).
+Features and Functionalities:
+Compute Total Trades, Winning Trades, Losing Trades, Win Rate (%), Total Net Profit/Loss, and Average Gain vs. Average Loss.
+Filter and search past journal notes by coin or keyword.
+Display clean summary metric cards above the filterable trade history table.
+Output:
+Personal profit/loss summary dashboard and filtered trade history table.
+Friendly empty-state prompt ('No trades recorded yet') for new accounts.
+2.1.18. Historical Strategy Backtesting
+Name: FR018
+Purpose: Allow users to test CryptoSignal Lab's signal rules on past candlestick data to see how reliable a rule would have been historically before trusting it.
+User(s): Registered User
+Input:
+Selected coin symbol and timeframe (e.g., BTC_USDT, 1h or 4h).
+Historical date range or candle count (e.g., last 30, 90, or 180 days).
+Selected signal rule configuration and ATR stop-loss / take-profit multipliers.
+Features and Functionalities:
+Fetch historical OHLCV candles for the chosen date range.
+Replay the rule-based signal engine candle by candle (without look-ahead bias), simulating entries when BUY/SELL signals fire and exits when Stop-Loss, Take-Profit, or opposite signals occur.
+Calculate Win Rate (%), Total Simulated Trades, Average Gain/Loss (%), Net Return (%), and Maximum Drawdown (%).
+Save each completed backtest summary into SQLite so users can compare previous runs.
+Output:
+Backtest results report displaying key metrics, simulated trade list, and an educational reminder that past performance does not guarantee future results.
+2.1.19. Application Settings and Theme Preferences (Light/Dark)
+Name: FR019
+Purpose: Allow each local user to customize the desktop application's appearance and default startup options for comfortable daily use.
+User(s): Registered User
+Input:
+Default startup coin (e.g., BTC_USDT).
+Default chart timeframe (1m, 15m, 1h, 4h, 1d).
+Theme selection (Light Mode or Dark Mode).
+Background refresh interval setting for non-active coins and desktop notification toggle (On/Off).
+Features and Functionalities:
+Apply Light or Dark stylesheet across all PySide6 windows and charts immediately upon saving.
+Persist all preferences in the SQLite settings table linked to the user account.
+Provide a 'Reset to Defaults' option if the user wants to restore standard settings.
+Output:
+Updated UI theme and saved configuration loaded automatically on future launches.
+2.1.20. Data Export (CSV and PDF Reports)
+Name: FR020
+Purpose: Enable users to export their current signals table, personal trade journal, or backtesting results as CSV spreadsheets or formatted PDF reports for offline study or submission.
+User(s): Registered User
+Input:
+Data source selection (Current Signals, Trade Journal, or Backtest Report).
+Export format choice (CSV or PDF).
+Destination folder and file name chosen via Windows Save File dialog.
+Features and Functionalities:
+Export tabular data cleanly into standard UTF-8 CSV files compatible with Microsoft Excel.
+Generate structured PDF reports containing report title, generation date/time, summary metrics, data tables, and the educational disclaimer.
+Check that data is not empty and the chosen folder is writable before generating the file.
+Output:
+Saved .csv or .pdf file on the user's computer.
+Success dialog showing the saved file path, or clear error message if saving fails.
+2.2 Non-Functional Requirements
+In addition to functional features, CryptoSignal Lab must meet the following quality, performance, security, usability, reliability, compatibility, and maintainability standards so that it feels responsive and trustworthy as a daily Windows desktop application.
+2.2.1 Performance Requirements
+2.2.1.1 UI Responsiveness: Switching between desktop screens (Dashboard, Charts, Market Overview, Trade Journal, Backtesting) shall complete within 2 seconds under normal desktop load.
+2.2.1.2 Multi-Coin Refresh Efficiency: Live prices for the currently selected coin shall refresh in near real-time (1–2 seconds via WebSocket), while background coins in the dashboard refresh at staggered intervals (e.g., every 10–30 seconds) so tracking many coins does not freeze the interface.
+2.2.1.3 Calculation Speed: Technical indicator calculations and signal generation for a single coin's candle series (up to 500 candles) shall finish in under 1 second using vectorized pandas/NumPy operations.
+2.2.1.4 Backtesting Performance: Running a historical backtest over 1,000 to 5,000 candles shall complete within 5 seconds on a standard Windows laptop without blocking the main UI thread (executed in a background worker thread).
+2.2.2 Security Requirements
+2.2.2.1 Local Password Protection: Local user account passwords shall never be stored in plain text. Passwords must be salted and hashed using a strong algorithm (such as PBKDF2-HMAC-SHA256 or bcrypt) before saving to SQLite.
+2.2.2.2 Encrypted Data Transmission: All communication with public exchange REST APIs and WebSocket servers shall use encrypted HTTPS and WSS protocols.
+2.2.2.3 Read-Only Architecture: The application shall strictly consume public read-only market endpoints. It must never request, store, or transmit exchange private API keys, trading permissions, or cryptocurrency wallet seed phrases.
+2.2.2.4 Safe Database Queries: All local SQLite queries shall use parameterized statements to prevent SQL injection or database corruption from special characters in trade notes or usernames.
+2.2.3 Usability Requirements
+2.2.3.1 Beginner-Friendly Interface: The desktop interface shall be clean, simple, and easy for beginners to learn within a few minutes, using clear navigation tabs and readable typography.
+2.2.3.2 Signal Clarity and Transparency: Every BUY, SELL, or NEUTRAL signal shall display both a clear text label and distinct visual styling, along with a plain-English list of indicator reasons so the user always understands the output.
+2.2.3.3 Theme Support: Users shall be able to switch smoothly between Light Mode and Dark Mode to reduce eye strain during long chart-reading sessions.
+2.2.3.4 Educational Notice: A visible disclaimer stating that CryptoSignal Lab is an educational tool and not financial advice shall appear on the signal panel, backtesting screen, and exported PDF reports.
+2.2.4 Availability and Reliability Requirements
+2.2.4.1 Honest Error Handling: If the user's internet connection drops or the exchange API becomes slow or unavailable, the application shall stay responsive, automatically retry with rate-limit respect, and clearly mark live feeds as 'Data Unavailable' rather than displaying outdated or made-up values.
+2.2.4.2 Offline Local Access: All user-created records—including the Trade Journal, saved Watchlist, Alert History, Backtest summaries, and Settings—shall remain viewable offline from the local SQLite database even when no internet connection is available.
+2.2.4.3 Data Integrity: SQLite database writes shall use transactions so unexpected power loss or app closure does not corrupt the user's saved trade journal.
+2.2.5 Compatibility Requirements
+2.2.5.1 Operating System Support: The application shall run reliably on Microsoft Windows 10 and Windows 11 (64-bit editions).
+2.2.5.2 Standalone Installation: The final build shall be packaged with PyInstaller as a standalone Windows executable/installer (.exe) so end users can install and run it without manually installing Python or pip packages.
+2.2.5.3 Display Compatibility: All application screens and charts shall scale cleanly on standard laptop and desktop resolutions from 1366×768 up to 1920×1080 and higher.
+2.2.6 Maintainability Requirements
+2.2.6.1 Modular Code Structure: Source code shall be organized into cleanly separated Python modules (data layer, indicator engine, signal engine, database layer, backtesting engine, and PySide6 UI views) with meaningful names and comments.
+2.2.6.2 Swappable Data Layer: The exchange API adapter shall be isolated behind a common data interface so adding or switching to another public exchange API in the future requires minimal changes to the rest of the application.
+2.2.6.3 Error Logging: Runtime exceptions, API failures, and WebSocket disconnects shall be written to a local rotating log file with timestamps to simplify testing and debugging.
+
+3. Use Cases and Flow of Processes
+Use cases provide a clear, step-by-step view of how actors interact with CryptoSignal Lab to accomplish each functional requirement defined in Chapter 2. The system involves three main actors:
+User (Trader / Student): The human user (beginner crypto trader or student) who signs into the desktop app, monitors coins, reads charts and signal explanations, manages watchlists and alerts, logs trades, runs backtests, configures settings, and exports reports.
+Exchange API (Gate API v4): The external public cryptocurrency exchange service (currently Gate API v4) that supplies live ticker prices, 24-hour market statistics, and historical candlestick data via REST and WebSocket.
+Background System Monitor: The internal automated background component of the desktop application that fetches scheduled updates, checks data freshness, calculates technical indicators, generates signals, and evaluates alert rules for desktop notifications.
+
+
